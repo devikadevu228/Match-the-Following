@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match the Following</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 25px 15px;
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #243247;
+  }
+
+  .container {
+    max-width: 850px;
+    margin: auto;
+    padding: 28px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 5px 22px rgba(0,0,0,.07);
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    color: #174ea6;
+    text-align: center;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #68778b;
+    margin-bottom: 25px;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+
+  .column h3 {
+    margin: 0 0 12px;
+    color: #174ea6;
+    font-size: 17px;
+  }
+
+  .item, .answer {
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .item {
+    background: #f1f5fb;
+    border: 1px solid #dce5f2;
+  }
+
+  .drop-zone {
+    min-height: 48px;
+    margin-top: 9px;
+    padding: 10px;
+    border: 2px dashed #9bb4d5;
+    border-radius: 9px;
+    background: white;
+    color: #8996a8;
+    font-size: 13px;
+  }
+
+  .drop-zone.over {
+    background: #eaf2ff;
+    border-color: #2875d0;
+  }
+
+  .drop-zone.correct {
+    border: 2px solid #22a06b;
+    background: #eaf8f0;
+    color: #167347;
+  }
+
+  .drop-zone.wrong {
+    border: 2px solid #dc5555;
+    background: #fff0f0;
+    color: #b42323;
+  }
+
+  .answer {
+    background: #e8f1ff;
+    border: 1px solid #c9dcfa;
+    color: #174ea6;
+    cursor: grab;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .answer:active { cursor: grabbing; }
+
+  .answer.dragging { opacity: .4; }
+
+  .answer.used {
+    opacity: .45;
+  }
+
+  .answer .letter {
+    display: inline-block;
+    margin-right: 7px;
+    font-weight: 700;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    border: none;
+    padding: 12px 24px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .check {
+    background: #1769c2;
+    color: white;
+  }
+
+  .reset {
+    background: #e9edf3;
+    color: #344054;
+  }
+
+  #result {
+    text-align: center;
+    margin-top: 20px;
+    font-weight: 700;
+    font-size: 17px;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 18px; }
+    .columns { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Match the Following</h2>
+  <p class="subtitle">Drag each answer from Column B and drop it into the correct box in Column A.</p>
+
+  <div class="columns">
+    <div class="column">
+      <h3>Column A</h3>
+
+      <div class="item">
+        <strong>1. Primitive living cells</strong>
+        <div class="drop-zone" data-question="1">Drop answer here</div>
+      </div>
+
+      <div class="item">
+        <strong>2. Mammals</strong>
+        <div class="drop-zone" data-question="2">Drop answer here</div>
+      </div>
+
+      <div class="item">
+        <strong>3. Formation of Solar System</strong>
+        <div class="drop-zone" data-question="3">Drop answer here</div>
+      </div>
+
+      <div class="item">
+        <strong>4. Modern humans</strong>
+        <div class="drop-zone" data-question="4">Drop answer here</div>
+      </div>
+
+      <div class="item">
+        <strong>5. Cosmic Calendar</strong>
+        <div class="drop-zone" data-question="5">Drop answer here</div>
+      </div>
+    </div>
+
+    <div class="column">
+      <h3>Column B</h3>
+      <div id="answerPool">
+        <div class="answer" draggable="true" data-answer="a">
+          <span class="letter">a.</span> December 27
+        </div>
+        <div class="answer" draggable="true" data-answer="b">
+          <span class="letter">b.</span> Around 3.8 billion years ago
+        </div>
+        <div class="answer" draggable="true" data-answer="c">
+          <span class="letter">c.</span> September
+        </div>
+        <div class="answer" draggable="true" data-answer="d">
+          <span class="letter">d.</span> December 31, around 11:59 PM
+        </div>
+        <div class="answer" draggable="true" data-answer="e">
+          <span class="letter">e.</span> History of the universe represented in one year
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="check" onclick="checkAnswers()">Check Answers</button>
+    <button class="reset" onclick="resetActivity()">Reset</button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+  const correctAnswers = {
+    1: "b",
+    2: "a",
+    3: "c",
+    4: "d",
+    5: "e"
+  };
+
+  let draggedAnswer = null;
+
+  const pool = document.getElementById("answerPool");
+  const zones = document.querySelectorAll(".drop-zone");
+
+  function setupDragAndDrop() {
+    document.querySelectorAll(".answer").forEach(answer => {
+      answer.addEventListener("dragstart", () => {
+        draggedAnswer = answer;
+        answer.classList.add("dragging");
+      });
+
+      answer.addEventListener("dragend", () => {
+        answer.classList.remove("dragging");
+        draggedAnswer = null;
+      });
+    });
+
+    zones.forEach(zone => {
+      zone.addEventListener("dragover", event => {
+        event.preventDefault();
+        zone.classList.add("over");
+      });
+
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("over");
+      });
+
+      zone.addEventListener("drop", event => {
+        event.preventDefault();
+        zone.classList.remove("over");
+
+        if (!draggedAnswer) return;
+
+        // Return any existing answer to the answer pool
+        const existing = zone.querySelector(".answer");
+        if (existing) pool.appendChild(existing);
+
+        // Move the dragged answer into the selected drop zone
+        zone.textContent = "";
+        zone.appendChild(draggedAnswer);
+
+        clearFeedback();
+      });
+    });
+
+    pool.addEventListener("dragover", event => event.preventDefault());
+
+    pool.addEventListener("drop", event => {
+      event.preventDefault();
+      if (!draggedAnswer) return;
+
+      pool.appendChild(draggedAnswer);
+      clearFeedback();
+    });
+  }
+
+  function clearFeedback() {
+    document.getElementById("result").textContent = "";
+    zones.forEach(zone => {
+      zone.classList.remove("correct", "wrong");
+    });
+  }
+
+  function checkAnswers() {
+    let score = 0;
+    let unanswered = 0;
+
+    zones.forEach(zone => {
+      const question = zone.dataset.question;
+      const answer = zone.querySelector(".answer");
+
+      zone.classList.remove("correct", "wrong");
+
+      if (!answer) {
+        unanswered++;
+        zone.classList.add("wrong");
+        return;
+      }
+
+      if (answer.dataset.answer === correctAnswers[question]) {
+        score++;
+        zone.classList.add("correct");
+      } else {
+        zone.classList.add("wrong");
+      }
+    });
+
+    const result = document.getElementById("result");
+
+    if (unanswered > 0) {
+      result.textContent = `Please complete all ${unanswered} remaining match(es).`;
+    } else {
+      result.textContent = `You scored ${score} out of 5!`;
+    }
+  }
+
+  function resetActivity() {
+    document.querySelectorAll(".answer").forEach(answer => {
+      pool.appendChild(answer);
+    });
+
+    zones.forEach(zone => {
+      zone.textContent = "Drop answer here";
+      zone.classList.remove("correct", "wrong", "over");
+    });
+
+    document.getElementById("result").textContent = "";
+  }
+
+  setupDragAndDrop();
+</script>
+
+</body>
+</html>
